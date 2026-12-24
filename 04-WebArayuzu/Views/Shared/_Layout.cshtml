@@ -11,7 +11,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - ML.NET Vize</title>
+    <title>@ViewData["Title"] - ML.NET</title>
 
     @* SB Admin 2 + Bootstrap 4 (yerel dosyalar, internet gerekmez) *@
     <link rel="stylesheet" href="~/lib/sbadmin2/bootstrap.min.css" />
@@ -35,7 +35,7 @@
     <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
 
         <a class="sidebar-brand d-flex align-items-center justify-content-center" asp-controller="Home" asp-action="Index">
-            <div class="sidebar-brand-text mx-3">ML.NET Vize</div>
+            <div class="sidebar-brand-text mx-3">ML.NET</div>
         </a>
 
         <hr class="sidebar-divider my-0" />
@@ -66,6 +66,15 @@
                 <span>Hal Satış Fiyatı</span>
             </a>
         </li>
+
+        <hr class="sidebar-divider" />
+        <div class="sidebar-heading">Veritabanı</div>
+
+        <li class="nav-item @(aktif == "gecmis" ? "active" : "")">
+            <a class="nav-link" asp-controller="Gecmis" asp-action="Index">
+                <span>Tahmin Geçmişi</span>
+            </a>
+        </li>
     </ul>
 
     @* ---------- SAĞ TARAF: içerik ---------- *@
@@ -91,7 +100,7 @@
         <footer class="sticky-footer bg-white">
             <div class="container my-auto">
                 <div class="copyright text-center my-auto">
-                    <span>ML.NET vize projesi · üç örnek, tek arayüz</span>
+                    <span>ML.NET final projesi · üç örnek, tek arayüz · tahmin geçmişi</span>
                 </div>
             </div>
         </footer>

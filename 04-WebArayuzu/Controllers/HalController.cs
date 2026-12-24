@@ -1,3 +1,6 @@
+using AutoMapper;
+using _04_WebArayuzu.Models;
+using _04_WebArayuzu.Repositories;
 using _04_WebArayuzu.Services;
 using _04_WebArayuzu.ViewModels;
 using Microsoft.AspNetCore.Mvc;
@@ -9,18 +12,23 @@ namespace _04_WebArayuzu.Controllers;
 //  Gerçek hal faturalarından öğrenilmiş model:
 //    yalnızca ürün adı -> beklenen TL/kg
 //  Kullanıcı gerçek fiyatı da girerse "ucuza mı gitti" uyarısı çıkar.
+//  Final: beklenen fiyat üretildiyse tahmin veritabanına kaydedilir.
 // ============================================================
 
 public class HalController : Controller
 {
     private readonly TahminServisi _tahmin;
+    private readonly GenericRepository<TahminKaydi> _kayitRepo;
+    private readonly IMapper _mapper;
 
     // Formdaki ürün listesi (veri setindeki ürünler)
     public static readonly string[] Urunler = { "KEREVIZ", "KARALAHANA", "PIRASA", "BROKOLI", "KARNABAHAR", "BEYAZ LAHANA" };
 
-    public HalController(TahminServisi tahmin)
+    public HalController(TahminServisi tahmin, GenericRepository<TahminKaydi> kayitRepo, IMapper mapper)
     {
         _tahmin = tahmin;
+        _kayitRepo = kayitRepo;
+        _mapper = mapper;
     }
 
     // GET /Hal
@@ -34,7 +42,7 @@ public class HalController : Controller
     // POST /Hal
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Index(HalFormu form)
+    public async Task<IActionResult> Index(HalFormu form)
     {
         ViewData["Aktif"] = "hal";
         form.Sevkiyat = _tahmin.BugunkuSevkiyat();
@@ -69,6 +77,23 @@ public class HalController : Controller
         }
 
         form.TahminYapildi = true;
+
+        var girdi = $"{form.Urun} · {form.Kg:F0} kg" +
+                    (form.GercekFiyat.HasValue ? $" · gerçek {form.GercekFiyat:F2} TL/kg" : "");
+        var sonuc = $"Beklenen {beklenen:F2} TL/kg · tahmini gelir {form.TahminiGelir:F2} TL" +
+                    (string.IsNullOrEmpty(form.Uyari) ? "" : " · " + form.Uyari);
+
+        var kayit = _mapper.Map<TahminKaydi>(new TahminKaydiModel
+        {
+            Tur = "Hal Fiyatı",
+            Girdi = girdi,
+            Sonuc = sonuc,
+            IsActive = true,
+            Created = DateTime.Now,
+            Updated = DateTime.Now
+        });
+        await _kayitRepo.AddAsync(kayit);
+
         return View(form);
     }
 }
